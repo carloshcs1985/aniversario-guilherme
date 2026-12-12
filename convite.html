@@ -78,7 +78,7 @@ function draw(){
  document.title=`Convite para ${D.nome} · ${D.title||'Aniversário Guilherme Rocha'}`;
  $('#ttl').textContent=D.title||'Aniversário Guilherme Rocha';
  $('#hi').textContent=`Oi, ${D.nome}!`;
- $('#lead').textContent=many?`Este convite é para você e ${comp.length>1?comp.slice(0,-1).join(', ')+' e '+comp[comp.length-1]:comp[0]}. O Guilherme faz questão da presença de vocês.`:'O Guilherme faz questão da sua presença.';
+ $('#lead').textContent=many?`Este convite é para você e ${comp.length>1?comp.slice(0,-1).join(', ')+' e '+comp[comp.length-1]:comp[0]}. Guilherme faz questão da presença de vocês.`:'Guilherme faz questão da sua presença.';
  const f=[];
  if(D.date)f.push(['Quando',esc(D.date)+(weekday(D.date)?`, ${weekday(D.date)}`:'')+(D.hora?`, a partir das ${esc(D.hora)}`:'')]);
  if(D.local||D.endereco){const map=D.endereco?`<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(D.endereco)}" target="_blank" rel="noopener">${esc(D.endereco)}</a>`:'';f.push(['Onde',esc(D.local||'')+map])}
