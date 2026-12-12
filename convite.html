@@ -5,23 +5,27 @@
 <title>Convite · Aniversário Guilherme Rocha</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#a3124f">
-<meta property="og:title" content="Convite · Aniversário Guilherme Rocha">
+<meta property="og:title" content="Convite · Aniversário de Guilherme">
 <meta property="og:description" content="Seu convite pessoal. Toque para ver e confirmar presença.">
-<meta property="og:image" content="https://carloshcs1985.github.io/aniversario-guilherme/icon-512.png">
+<meta property="og:image" content="https://carloshcs1985.github.io/aniversario-guilherme/convite-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:type" content="website">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--berry:#a3124f;--deep:#6e0b36;--sun:#ffc21a;--paper:#fff7f1;--ink:#2a0f1c;--muted:#7a5060;--line:#f0cdbb;--ok:#0f7a4a}
+:root{--berry:#0d6a88;--deep:#0b4f68;--sun:#f2a96b;--paper:#fbfaf6;--ink:#10303d;--muted:#5a6f78;--line:#d6e4e8;--ok:#0f7a4a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100dvh;background:var(--berry);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,#1896b7,#0b5f7c);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
 .card{width:min(460px,100%);background:var(--paper);border-radius:24px;box-shadow:0 24px 60px rgba(30,0,12,.35);overflow:hidden}
-.top{background:var(--deep);color:#fff;text-align:center;padding:28px 24px 22px;position:relative}
-.top img{width:132px;height:132px;border-radius:30px;display:block;margin:0 auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.top p{margin:0;font-weight:600;opacity:.9}
+.top{background:#1a90b3;line-height:0}
+.art{display:block;width:100%;height:auto}
+.cal{display:flex;flex-wrap:wrap;gap:8px}.cal a{flex:1 1 150px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1.5px solid var(--line);color:var(--berry);font-weight:700;text-decoration:none;background:#fff;padding:8px 12px;text-align:center}
+
 h1{font:700 clamp(30px,8vw,40px)/1.05 Fraunces,Georgia,serif;margin:6px 0 0;text-wrap:balance}
 .body{padding:24px;display:grid;gap:16px}
 .hi{font:700 24px/1.2 Fraunces,Georgia,serif;margin:0;color:var(--berry)}
@@ -44,11 +48,12 @@ h1{font:700 clamp(30px,8vw,40px)/1.05 Fraunces,Georgia,serif;margin:6px 0 0;text
 </style></head><body>
 <p class="msg" id="load">Abrindo seu convite…</p>
 <main class="card" id="card" hidden>
- <header class="top"><img src="icon-512.png" alt="Guilherme Rocha"><p>Seu convite para o</p><h1 id="ttl">Aniversário Guilherme Rocha</h1></header>
+ <header class="top"><img class="art" src="convite-arte.jpg" width="1600" height="1600" alt="Convite: Aniversário de Guilherme. Vamos brindar à vida! 08/01/2027, a partir das 13h, no Condomínio Vila dos Corais (Salão de Festas), R. dos Sapotis, 307, Paiva, Cabo de Santo Agostinho/PE. Teremos espaço kids."><h1 id="ttl" hidden>Aniversário Guilherme Rocha</h1></header>
  <section class="body">
   <p class="hi" id="hi"></p>
   <p class="lead" id="lead"></p>
   <ul class="facts" id="facts"></ul>
+  <div class="cal" id="cal"><a href="aniversario-guilherme.ics">Salvar na agenda do celular</a><a id="gcal" target="_blank" rel="noopener">Google Agenda</a></div>
   <div id="ask"><p class="small" style="margin-bottom:10px">Pode confirmar por aqui?</p><div class="btns" id="btns"></div></div>
   <p class="done" id="done" hidden></p>
   <button class="chg" id="chg" type="button" hidden>Mudar minha resposta</button>
@@ -75,9 +80,12 @@ function draw(){
  $('#hi').textContent=`Oi, ${D.nome}!`;
  $('#lead').textContent=many?`Este convite é para você e ${comp.length>1?comp.slice(0,-1).join(', ')+' e '+comp[comp.length-1]:comp[0]}. O Guilherme faz questão da presença de vocês.`:'O Guilherme faz questão da sua presença.';
  const f=[];
- if(D.date)f.push(['Quando',esc(D.date)+(weekday(D.date)?`, ${weekday(D.date)}`:'')+(D.hora?`, às ${esc(D.hora)}`:'')]);
+ if(D.date)f.push(['Quando',esc(D.date)+(weekday(D.date)?`, ${weekday(D.date)}`:'')+(D.hora?`, a partir das ${esc(D.hora)}`:'')]);
  if(D.local||D.endereco){const map=D.endereco?`<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(D.endereco)}" target="_blank" rel="noopener">${esc(D.endereco)}</a>`:'';f.push(['Onde',esc(D.local||'')+map])}
  if(!D.hora||!D.local)f.push(['Detalhes','Horário e local serão confirmados em breve.']);
+ const dm=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(D.date||''),hm=/(\d{1,2})\s*(?:h|:)\s*(\d{2})?/.exec(D.hora||'');
+ if(dm&&hm){const st=new Date(Date.UTC(+dm[3],+dm[2]-1,+dm[1],+hm[1]+3,+(hm[2]||0))),en=new Date(st.getTime()+6*3600e3),z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  $('#gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Aniversário de Guilherme')+'&dates='+z(st)+'/'+z(en)+'&location='+encodeURIComponent([D.local,D.endereco].filter(Boolean).join(', '))+'&details='+encodeURIComponent('Vamos brindar à vida! Teremos espaço kids.')}else $('#cal').hidden=true;
  $('#facts').innerHTML=f.map(([k,v])=>`<li><b>${k}</b><span>${v}</span></li>`).join('');
  const opts=many?[['todos',comp.length>1?'Confirmo: vamos todos':'Confirmo: vamos nós dois','yes'],['so_eu','Vou só eu',''],['nao','Não vou poder ir','']]:[['todos','Confirmo presença','yes'],['nao','Não vou poder ir','']];
  $('#btns').innerHTML=opts.map(([v,l,c])=>`<button type="button" class="${c}" data-a="${v}">${l}</button>`).join('');

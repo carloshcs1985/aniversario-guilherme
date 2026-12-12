@@ -86,6 +86,7 @@ h1{font:700 clamp(30px,5vw,48px)/1.05 Fraunces,Georgia,serif;margin:0;text-wrap:
 .prev{white-space:pre-wrap;background:var(--card);border:1.5px dashed var(--line);border-radius:12px;padding:12px;font-size:15px;line-height:1.45;margin:0}
 .inv{display:grid;gap:10px;border-top:1.5px solid var(--line);padding-top:12px}
 .inv h3{margin:0;font:700 19px/1.2 Fraunces,Georgia,serif}
+.arte{display:flex;gap:12px;align-items:center}.arte img{width:84px;height:84px;border-radius:10px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
@@ -166,7 +167,9 @@ const CP={esposa:'sua esposa',marido:'seu marido',namorada:'sua namorada',namora
 const compPhrase=w=>CP[norm(w).trim()]||w;
 const convidados=g=>{const c=(g.comp||[]).map(compPhrase);if(!c.length)return'você';return'você e '+(c.length>1?c.slice(0,-1).join(', ')+' e '+c[c.length-1]:c[0])};
 const callOf=g=>(g.call||'').trim()||String(g.name||'').split(' ')[0];
-const DEFTPL='Oi, {nome}! Tudo bem?\n\nO Guilherme Rocha vai comemorar o aniversário e faz questão de ter {convidados} com ele.\n\n📅 {data} às {hora}\n📍 {local}\n\nO convite é pessoal. Confirme a presença por aqui: {link}';
+const DEFTPL='Oi, {nome}! Tudo bem?\n\nO Guilherme Rocha vai comemorar o aniversário e faz questão de ter {convidados} com ele. Vamos brindar à vida!\n\n📅 {data}, a partir das {hora}\n📍 {local}\n{endereco}\n\nTeremos espaço kids.\n\nO convite é pessoal. Veja o convite e confirme a presença por aqui: {link}';
+let ARTE=null;
+async function arteFile(){if(ARTE)return ARTE;const r=await fetch('convite-arte.jpg',{cache:'force-cache'});const b=await r.blob();ARTE=new File([b],'Convite - Aniversario Guilherme Rocha.jpg',{type:'image/jpeg'});return ARTE}
 function inviteText(g){
  const m=S.meta||{},v={nome:callOf(g),convidados:convidados(g),data:m.date||'',hora:m.hora||'',local:m.local||'',endereco:m.endereco||'',link:invLink(g)};
  const tpl=(g.msg||'').trim()||m.tpl||DEFTPL;
@@ -274,12 +277,13 @@ function openGuest(id,bid){
   <label>Como chamar no convite <small>ex.: Léo, Dona Hermelinda</small><input name="cl" value="${esc(g.call||callOf(g))}"></label>
   <label>WhatsApp <small>com DDD; com o número, o envio abre direto a conversa</small><input name="ph" inputmode="tel" value="${esc(g.phone||'')}" placeholder="81 99999-9999"></label>
   <label>Mensagem própria <small>opcional; vazio usa o modelo da festa</small><textarea name="ms" class="sm" placeholder="Deixe vazio para usar o modelo">${esc(g.msg||'')}</textarea></label>
+  <div class="arte"><img src="convite-arte.jpg" alt="Arte do convite"><p class="hint">A arte do convite aparece na prévia do link da mensagem. Para mandar a imagem em si, use “Enviar com a arte”.</p></div>
   <p class="prev" id="pv"></p>
-  ${id?`<div class="row"><a class="btn wa" id="sWa" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>${navigator.share?'<button type="button" class="btn" id="sSh">Outro app</button>':''}<button type="button" class="btn" id="sCp">Copiar texto</button></div>
+  ${id?`<div class="row"><a class="btn wa" id="sWa" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>${navigator.share?'<button type="button" class="btn" id="sSh">Enviar com a arte</button>':''}<button type="button" class="btn" id="sCp">Copiar texto</button></div>
   <p class="hint" id="sSt">${g.inv_at?'Convite enviado em '+esc(when(g.inv_at)):'Convite ainda não enviado.'}${resp?' Resposta: '+esc(resp)+(g.rsvp_at?', '+esc(when(g.rsvp_at)):'')+'.':''}</p>`:'<p class="hint">Salve o convidado para poder enviar o convite.</p>'}
  </div>
  <div class="acts">${id?'<button type="button" class="btn del">Excluir</button>':''}<button type="button" class="btn" data-x>Cancelar</button><button type="submit" class="btn pri">Salvar</button></div>`,f=>{
-  const E=f.elements,del=f.querySelector('.del');
+  const E=f.elements,del=f.querySelector('.del');if(navigator.share)arteFile().catch(()=>{});
   const normPhone=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0'))d=d.replace(/^0+/,'');if(d.length===10||d.length===11)d='55'+d;return d};
   const cur=()=>({...g,name:E.nm.value.trim()||g.name,comp:E.cp.value.split(',').map(x=>x.trim()).filter(Boolean),call:E.cl.value.trim(),phone:normPhone(E.ph.value),msg:E.ms.value});
   const upd=()=>{const c=cur(),t=inviteText(c);f.querySelector('#pv').textContent=t;const wa=f.querySelector('#sWa');if(wa)wa.href=waUrl(c,t)};
@@ -289,7 +293,9 @@ function openGuest(id,bid){
   const persist=()=>{const d=data();if(!d.name)return false;if(id&&changed(d)){if(d.b!==g.b){const {by}=grouped(),l=by[d.b]||[];g.ord=(l.length?l[l.length-1].ord:0)+1000}Object.assign(g,d);apply('guest_save',{id,...d})}return true};
   const markSent=how=>{persist();g.inv_at=new Date().toISOString();apply('guest_invited',{id});const st=f.querySelector('#sSt');if(st)st.textContent='Convite marcado como enviado agora ('+how+').';render()};
   const wa=f.querySelector('#sWa');if(wa)wa.addEventListener('click',()=>markSent('WhatsApp'));
-  const sh=f.querySelector('#sSh');if(sh)sh.addEventListener('click',async()=>{try{await navigator.share({text:inviteText(cur())});markSent('compartilhado')}catch(_){}});
+  const sh=f.querySelector('#sSh');if(sh)sh.addEventListener('click',async()=>{const t=inviteText(cur());let data={text:t};
+   try{const file=await arteFile();if(navigator.canShare&&navigator.canShare({files:[file],text:t}))data={files:[file],text:t}}catch(_){}
+   try{await navigator.share(data);markSent(data.files?'com a arte':'compartilhado')}catch(e){if(e&&e.name!=='AbortError')say('Não foi possível abrir o compartilhamento.')}});
   const cp=f.querySelector('#sCp');if(cp)cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(inviteText(cur()));cp.textContent='Copiado';markSent('texto copiado')}catch(_){cp.textContent='Não foi possível copiar'}});
   if(del)armDel(del,()=>{S.guests=S.guests.filter(x=>x.id!==id);ui.picked.delete(id);apply('guest_delete',{id});render()});
   f.addEventListener('submit',()=>{const d=data();if(!d.name){E.nm.focus();return}close();

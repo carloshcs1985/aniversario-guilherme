@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Aniversario Guilherme Rocha//Convite//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:aniversario-guilherme-20270108@carloshcs1985.github.io
+DTSTAMP:20261212T140000Z
+DTSTART:20270108T160000Z
+DTEND:20270108T220000Z
+SUMMARY:Aniversário de Guilherme
+LOCATION:Condomínio Vila dos Corais (Salão de Festas)\, R. dos Sapotis\, 307\, Paiva\, Cabo de Santo Agostinho/PE
+DESCRIPTION:Vamos brindar à vida! Teremos espaço kids.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Amanhã: aniversário de Guilherme
+END:VALARM
+END:VEVENT
+END:VCALENDAR
