@@ -93,6 +93,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .dlg textarea.sm{min-height:96px;font-family:inherit;font-size:16px}
 .hint{margin:0;font-size:14px;color:var(--muted)}
 .bar select{min-height:44px;font-size:16px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px}
+.rem li{grid-template-columns:minmax(0,1fr) auto}.rem .tag{grid-column:1}.rem a.btn{grid-row:1/span 2;grid-column:2;min-height:44px}.rem li.done{opacity:.6}
 .log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .log li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
 .log li.nv{background:var(--new)}
@@ -135,6 +136,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <div class="bar">
  <input id="q" type="search" placeholder="Buscar convidado" aria-label="Buscar convidado" autocomplete="off">
  <select id="fl" aria-label="Mostrar"><option value="">Mostrar todos</option><option value="nophone">Sem WhatsApp</option><option value="notsent">Convite não enviado</option><option value="waiting">Enviado, sem resposta</option><option value="yes">Confirmados</option><option value="no">Não vão</option></select>
+ <button id="bRem" type="button">Lembretes</button>
  <button id="bLog" type="button">Alterações</button>
  <button id="bNew" type="button">Novo bloco</button>
  <button id="bSel" type="button">Selecionar vários</button>
@@ -168,11 +170,14 @@ const compPhrase=w=>CP[norm(w).trim()]||w;
 const convidados=g=>{const c=(g.comp||[]).map(compPhrase);if(!c.length)return'você';return'você e '+(c.length>1?c.slice(0,-1).join(', ')+' e '+c[c.length-1]:c[0])};
 const callOf=g=>(g.call||'').trim()||String(g.name||'').split(' ')[0];
 const DEFTPL='Oi, {nome}! Tudo bem?\n\nVou comemorar o meu aniversário e faço questão de ter {convidados} comigo.\n\nO convite é pessoal. Veja o convite e confirme a presença por aqui: {link}';
+const DEFREMY='Oi, {nome}! Passando para lembrar: meu aniversário é nesta sexta, 08/01, a partir das 13h, e estou contando com {voces}!\n\nO endereço e o mapa estão no convite: {link}';
+const DEFREMW='Oi, {nome}! Tudo bem? Meu aniversário é nesta sexta, 08/01, a partir das 13h, e queria muito ter {convidados} comigo.\n\nConsegue confirmar a presença por aqui? {link}';
+const remText=g=>{const m=S.meta||{},gg=g.rsvp==='so_eu'?{...g,comp:[]}:g;return inviteText({...gg,msg:''},g.st==='s'?(m.tpl_rem_yes||DEFREMY):(m.tpl_rem_wait||DEFREMW))};
 let ARTE=null;
 async function arteFile(){if(ARTE)return ARTE;const r=await fetch('convite-arte.jpg',{cache:'force-cache'});const b=await r.blob();ARTE=new File([b],'Convite - Aniversario Guilherme Rocha.jpg',{type:'image/jpeg'});return ARTE}
-function inviteText(g){
- const m=S.meta||{},v={nome:callOf(g),convidados:convidados(g),data:m.date||'',hora:m.hora||'',local:m.local||'',endereco:m.endereco||'',link:invLink(g)};
- const tpl=(g.msg||'').trim()||m.tpl||DEFTPL;
+function inviteText(g,tplOver){
+ const m=S.meta||{},v={nome:callOf(g),convidados:convidados(g),voces:(g.comp||[]).length?'vocês':'você',data:m.date||'',hora:m.hora||'',local:m.local||'',endereco:m.endereco||'',link:invLink(g)};
+ const tpl=tplOver||(g.msg||'').trim()||m.tpl||DEFTPL;
  return tpl.split('\n').map(line=>{
   let l=line.replace(/\s*(às|,|-|–)?\s*\{(\w+)\}/g,(all,sep,k)=>k in v?(v[k]?all.replace('{'+k+'}',v[k]):''):all);
   if(/\{\w+\}/.test(line)&&!/[\p{L}\p{N}]/u.test(l.replace(/[📅📍🕗⏰]/gu,'')))return null;return l}).filter(l=>l!==null).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
@@ -348,6 +353,7 @@ function describe(es){
  const e=es[0],a=e.action;
  if(a==='respondeu'){const r=e.after.rsvp;return r==='nao'?'respondeu pelo convite que não vai':r==='so_eu'?'confirmou presença pelo convite, sem acompanhante':'confirmou presença pelo convite'+((e.after.comp||[]).length?' (com acompanhante)':'')}
  if(a==='convidou')return`enviou o convite para ${names(es)}`;
+ if(a==='lembrou')return`enviou o lembrete para ${names(es)}`;
  if(a==='desfez')return'desfez uma alteração'+(names(es)?' em '+names(es):'');
  const bd=es.find(x=>x.entity==='block'&&x.action==='excluiu');
  if(bd){const n=es.filter(x=>x.entity==='guest').length;return`excluiu o bloco “${bd.before.name}”`+(n?` (${n} convite${n>1?'s':''} voltou${n>1?'ram':''} para Sem bloco)`:'')}
@@ -388,6 +394,32 @@ function openLog(){
    try{await chain;await rpc('aniv_undo',{p_key:KEY,p_grp:b.dataset.g});await load();say('Alteração desfeita.');draw(f)}catch(err){b.textContent='Falhou';say('Não foi possível desfazer: '+err.message)}})},true);
  if(isOwner()&&uns.size){rpc('aniv_seen',{p_key:KEY}).then(()=>{S.meta.owner_seen_at=new Date().toISOString();render()}).catch(()=>{})}}
 
+let remHide=false;
+function openRem(){
+ const draw=f=>{const all=S.guests.filter(g=>g.st!=='n').sort((a,b)=>(a.st==='s'?0:1)-(b.st==='s'?0:1)||String(a.name).localeCompare(b.name,'pt-BR'));
+  const done=all.filter(g=>g.rem_at).length,list=remHide?all.filter(g=>!g.rem_at):all;
+  f.querySelector('#rp').textContent=`${done} de ${all.length} lembretes enviados (${all.filter(g=>g.st==='s').length} confirmados e ${all.filter(g=>g.st!=='s').length} sem resposta; quem disse que não vai fica de fora).`;
+  f.querySelector('.log').innerHTML=list.map(g=>{const t=remText(g),st=g.st==='s'?(g.rsvp==='so_eu'?'Confirmou, sem acompanhante':'Confirmou'):'Sem resposta';
+   return `<li class="${g.rem_at?'done':''}"><span class="what"><span class="who">${esc(g.name)}</span>${(g.comp||[]).length&&g.rsvp!=='so_eu'?' <em>+ '+esc(g.comp.join(', ').toLowerCase())+'</em>':''}</span><span class="tag">${st}${g.phone?'':' · sem WhatsApp'}${g.rem_at?' · lembrete enviado em '+esc(when(g.rem_at)):''}</span><a class="btn wa" target="_blank" rel="noopener" data-id="${esc(g.id)}" href="${esc(waUrl(g,t))}">${g.rem_at?'Reenviar':'Enviar'}</a></li>`}).join('')||'<li><span class="what">Todos os lembretes foram enviados.</span></li>'};
+ open(`<h2>Lembretes</h2><p class="hint">Para enviar no dia 03/01. Cada toque abre o WhatsApp com a mensagem pronta; confirmados e sem resposta recebem textos diferentes. Os textos ficam em “Editar textos”.</p>
+ <div class="row"><button type="button" class="btn" id="rEd">Editar textos</button><button type="button" class="btn" id="rHi">${remHide?'Mostrar todos':'Ocultar já enviados'}</button></div>
+ <p class="hint" id="rp"></p><ul class="log rem"></ul><div class="acts"><button type="button" class="btn pri" data-x>Fechar</button></div>`,f=>{
+  draw(f);
+  f.querySelector('#rHi').addEventListener('click',e=>{remHide=!remHide;e.target.textContent=remHide?'Mostrar todos':'Ocultar já enviados';draw(f)});
+  f.querySelector('#rEd').addEventListener('click',()=>{close();openRemTpl()});
+  f.querySelector('.log').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(!a)return;const g=S.guests.find(x=>x.id===a.dataset.id);if(!g)return;
+   g.rem_at=new Date().toISOString();writes++;chain=chain.then(()=>rpc('aniv_remind',{p_key:KEY,p_id:g.id})).catch(err=>say('Não foi possível marcar o lembrete: '+err.message)).finally(()=>{writes--});
+   setTimeout(()=>draw(f),400)})},true)}
+function openRemTpl(){const m=S.meta,ex1=S.guests.find(g=>g.st==='s'&&(g.comp||[]).length)||S.guests[0],ex2=S.guests.find(g=>g.st==='c')||S.guests[0];
+ open(`<h2>Textos do lembrete</h2><p class="hint">Use {nome}, {convidados}, {voces} (você ou vocês), {data}, {hora}, {local} e {link}.</p>
+ <label>Para quem confirmou<textarea name="y" class="sm" style="min-height:130px">${esc(m.tpl_rem_yes||DEFREMY)}</textarea></label><p class="prev" id="p1"></p>
+ <label>Para quem ainda não respondeu<textarea name="w" class="sm" style="min-height:130px">${esc(m.tpl_rem_wait||DEFREMW)}</textarea></label><p class="prev" id="p2"></p>
+ <div class="acts"><button type="button" class="btn" data-x>Cancelar</button><button type="submit" class="btn pri">Salvar</button></div>`,f=>{
+  const E=f.elements,upd=()=>{f.querySelector('#p1').textContent=ex1?inviteText({...ex1,msg:''},E.y.value):'';f.querySelector('#p2').textContent=ex2?inviteText({...ex2,msg:''},E.w.value):''};
+  E.y.addEventListener('input',upd);E.w.addEventListener('input',upd);upd();
+  f.addEventListener('submit',async()=>{const y=E.y.value,w=E.w.value;S.meta.tpl_rem_yes=y;S.meta.tpl_rem_wait=w;close();writes++;
+   chain=chain.then(()=>rpc('aniv_rem_tpl',{p_key:KEY,p_yes:y,p_wait:w})).then(()=>say('Textos do lembrete salvos.')).catch(err=>say('Não foi possível salvar: '+err.message)).finally(async()=>{writes--;if(!writes){try{await load()}catch(_){}}})})},true)}
+$('#bRem').addEventListener('click',()=>{if(!modal.innerHTML)openRem()});
 function loadXLSX(){return window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=()=>no(new Error('Não foi possível carregar o gerador de planilha.'));document.head.appendChild(sc)})}
 const RESP={todos:'Vamos todos',so_eu:'Vou só eu',nao:'Não vou'};
 const fmtPhone=n=>{n=String(n||'');if(n.startsWith('55')&&(n.length===12||n.length===13)){const r=n.slice(4);return`+55 ${n.slice(2,4)} ${r.slice(0,-4)}-${r.slice(-4)}`}return n?'+'+n:''};
