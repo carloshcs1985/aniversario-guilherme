@@ -167,7 +167,7 @@ const CP={esposa:'sua esposa',marido:'seu marido',namorada:'sua namorada',namora
 const compPhrase=w=>CP[norm(w).trim()]||w;
 const convidados=g=>{const c=(g.comp||[]).map(compPhrase);if(!c.length)return'você';return'você e '+(c.length>1?c.slice(0,-1).join(', ')+' e '+c[c.length-1]:c[0])};
 const callOf=g=>(g.call||'').trim()||String(g.name||'').split(' ')[0];
-const DEFTPL='Oi, {nome}! Tudo bem?\n\nO Guilherme Rocha vai comemorar o aniversário e faz questão de ter {convidados} com ele. Vamos brindar à vida!\n\n📅 {data}, a partir das {hora}\n📍 {local}\n{endereco}\n\nTeremos espaço kids.\n\nO convite é pessoal. Veja o convite e confirme a presença por aqui: {link}';
+const DEFTPL='Oi, {nome}! Tudo bem?\n\nVou comemorar o meu aniversário e faço questão de ter {convidados} comigo.\n\nO convite é pessoal. Veja o convite e confirme a presença por aqui: {link}';
 let ARTE=null;
 async function arteFile(){if(ARTE)return ARTE;const r=await fetch('convite-arte.jpg',{cache:'force-cache'});const b=await r.blob();ARTE=new File([b],'Convite - Aniversario Guilherme Rocha.jpg',{type:'image/jpeg'});return ARTE}
 function inviteText(g){
